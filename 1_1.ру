@@ -1,0 +1,43 @@
+def analyze_text(text):
+    lowered = text.lower()
+    for ch in ".,!?:;":
+        lowered = lowered.replace(ch, " ")
+    words = lowered.split()
+
+    if not words:
+        return None
+
+    freq = {}
+    for word in words:
+        freq[word] = freq.get(word, 0) + 1
+
+    longest = ""
+    for word in words:
+        if len(word) > len(longest):
+            longest = word
+
+    long_words = sorted({w for w in words if len(w) >= 5})
+
+    return {
+        "total": len(words),
+        "unique_count": len(freq),
+        "freq": freq,
+        "longest": longest,
+        "long_words": long_words,
+    }
+
+
+text = input("Введите текст: ")
+result = analyze_text(text)
+
+if result is None:
+    print("Слова не найдены")
+else:
+    print(f"Всего слов: {result['total']}")
+    print(f"Различных слов: {result['unique_count']}")
+    print("Частота слов (по алфавиту):")
+    for word in sorted(result["freq"]):
+        print(f"  {word} — {result['freq'][word]}")
+    print(f"Самое длинное слово: «{result['longest']}»")
+    print("Слова длиной не менее пяти символов: " + ", ".join(
+        f"«{w}»" for w in result["long_words"]))
