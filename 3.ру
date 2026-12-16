@@ -1,0 +1,52 @@
+class Product:
+
+    def __init__(self, name, price):
+        self.name = name
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0:
+            raise ValueError("Цена должна быть положительным числом")
+        self.__price = price
+
+    def get_price(self):
+        return self.__price
+
+    def set_price(self, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            print("Ошибка: цена должна быть положительным числом. Цена осталась прежней.")
+            return
+        self.__price = value
+
+    def final_price(self):
+        return self.get_price()
+
+
+class DiscountProduct(Product):
+
+    def final_price(self):
+        return self.get_price() * 0.9
+
+
+class DeliveryProduct(Product):
+
+    def final_price(self):
+        return self.get_price() + 300
+
+
+items = [Product("Товар", 2000), DiscountProduct("Товар со скидкой", 2000), DeliveryProduct("Товар с доставкой", 2000)]
+
+print("Итоговая стоимость товаров:")
+for item in items:
+    print(f"{item.name}: {item.final_price()} руб.")
+
+print("\nИзменение цены товара со скидкой на 5000 руб.:")
+items[1].set_price(5000)
+print(f"{items[1].name}: {items[1].final_price()} руб.")
+
+print("\nПопытка задать отрицательную цену -100:")
+items[1].set_price(-100)
+print(f"Цена товара: {items[1].get_price()} руб. Итоговая стоимость: {items[1].final_price()} руб.")
+
+print("\nПопытка создать Product с отрицательной ценой:")
+try:
+    Product("Плохой товар", -5)
+except ValueError as e:
+    print(f"Ошибка: {e}")
