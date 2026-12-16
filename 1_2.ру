@@ -1,0 +1,83 @@
+def read_positive_int(prompt):
+    while True:
+        text = input(prompt).strip()
+        try:
+            value = int(text)
+        except ValueError:
+            print("Ошибка: нужно целое число.")
+            continue
+        if value <= 0:
+            print("Ошибка: число должно быть положительным.")
+            continue
+        return value
+
+
+def read_name(prompt):
+    while True:
+        name = input(prompt).strip()
+        if not name:
+            print("Ошибка: имя не может быть пустым.")
+            continue
+        return name
+
+
+def read_grade(prompt):
+    while True:
+        text = input(prompt).strip()
+        try:
+            value = int(text)
+        except ValueError:
+            print("Ошибка: оценка должна быть целым числом.")
+            continue
+        if value < 2 or value > 5:
+            print("Ошибка: оценка должна быть от 2 до 5.")
+            continue
+        return value
+
+
+def read_students():
+    count = read_positive_int("Введите количество студентов: ")
+    students = []
+    for i in range(count):
+        print(f"Студент {i + 1}:")
+        name = read_name("  Имя: ")
+        grade = read_grade("  Оценка (от 2 до 5): ")
+        students.append({"name": name, "grade": grade})
+    return students
+
+
+def print_students(students):
+    print("\nСписок студентов:")
+    for student in students:
+        print(f"{student['name']}: {student['grade']}")
+
+
+def calculate_statistics(students):
+    grades = [s["grade"] for s in students]
+    distribution = {g: grades.count(g) for g in (2, 3, 4, 5)}
+    return {
+        "average": sum(grades) / len(grades),
+        "max": max(grades),
+        "min": min(grades),
+        "good_names": [s["name"] for s in students if s["grade"] >= 4],
+        "distribution": distribution,
+    }
+
+
+students = read_students()
+print_students(students)
+
+stats = calculate_statistics(students)
+
+print(f"\nСредний балл: {stats['average']:.2f}")
+print(f"Наибольшая оценка: {stats['max']}")
+print(f"Наименьшая оценка: {stats['min']}")
+
+if stats["good_names"]:
+    print("Студенты с оценками 4 и 5: " + ", ".join(stats["good_names"]))
+else:
+    print("Студентов с оценками 4 и 5 нет.")
+
+print("Количество оценок:")
+for grade in (2, 3, 4, 5):
+    print(f"  {grade}: {stats['distribution'][grade]}")
