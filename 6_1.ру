@@ -1,0 +1,64 @@
+class Character:
+    """Персонаж игры с именем и здоровьем."""
+
+    def __init__(self, name, health):
+        # проверка имени: непустая строка
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Имя должно быть непустой строкой")
+        self.name = name
+        if isinstance(health, bool) or not isinstance(health, int) or health <= 0:
+            raise ValueError("Здоровье должно быть целым положительным числом")
+        self.__health = health  # закрытый атрибут
+
+    def get_health(self):
+        return self.__health
+
+    def take_damage(self, amount):
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+            raise ValueError("Урон должен быть неотрицательным целым числом")
+        self.__health = max(0, self.__health - amount)
+
+    def attack_power(self):
+        return 10
+
+
+class Warrior(Character):
+    """Воин: сила атаки 20."""
+
+    def attack_power(self):
+        return 20
+
+
+class Mage(Character):
+    """Маг: сила атаки 30."""
+
+    def attack_power(self):
+        return 30
+
+
+heroes = [Character("Житель", 100), Warrior("Воин", 100), Mage("Маг", 100)]
+
+print("Сила атаки персонажей:")
+for hero in heroes:
+    print(f"{hero.name}: сила атаки {hero.attack_power()}")
+
+target = Character("Мишень", 100)
+print("\nАтаки по цели:")
+for hero in heroes:
+    damage = hero.attack_power()
+    hero.take_damage  # сами герои остаются целыми
+    target.take_damage(damage)
+    print(f"{hero.name} наносит {damage} урона. Здоровье цели: {target.get_health()}")
+
+print(f"Остаток здоровья цели: {target.get_health()}")
+
+print("\nДополнительный урон по цели:")
+target.take_damage(100)
+print(f"Здоровье цели после урона 100: {target.get_health()}")
+
+print("Попытка нанести отрицательный урон (-5):")
+try:
+    target.take_damage(-5)
+except ValueError as e:
+    print(f"Ошибка: {e}")
+print(f"Здоровье цели: {target.get_health()}")
