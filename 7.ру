@@ -1,0 +1,66 @@
+from abc import ABC, abstractmethod
+
+
+class PrintOrder(ABC):
+    """Абстрактный заказ на печать."""
+
+    def __init__(self, quantity):
+        self.quantity = quantity  # запись идёт через свойство — там и проверка
+
+    @property
+    def quantity(self):
+        return self.__quantity
+
+    @quantity.setter
+    def quantity(self, value):
+        # только целые положительные числа; True и False — это int, их исключаем
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(
+                "Количество должно быть целым положительным числом, "
+                f"получено: {value!r}"
+            )
+        self.__quantity = value
+
+    @abstractmethod
+    def calculate_cost(self):
+        pass
+
+
+class FlyerOrder(PrintOrder):
+    """Заказ на печать листовок: 5 рублей за штуку."""
+
+    PRICE = 5
+
+    def calculate_cost(self):
+        return self.quantity * self.PRICE
+
+
+class PosterOrder(PrintOrder):
+    """Заказ на печать плакатов: 120 рублей за штуку."""
+
+    PRICE = 120
+
+    def calculate_cost(self):
+        return self.quantity * self.PRICE
+
+
+# 4. Полиморфизм: объекты разных классов в одном списке, вызов одного метода
+orders = [FlyerOrder(100), PosterOrder(3)]
+
+print("Задание 4. Стоимость заказов:")
+for order in orders:
+    print(f"Стоимость заказа: {order.calculate_cost()} руб.")
+
+# 5. Изменение количества через свойство и обработка ошибки
+print("\nЗадание 5. Новое количество листовок:")
+flyers = orders[0]
+flyers.quantity = 150
+print(f"Количество листовок: {flyers.quantity}")
+print(f"Новая стоимость листовок: {flyers.calculate_cost()} руб.")
+
+print("\nПопытка установить количество 0:")
+try:
+    flyers.quantity = 0
+except ValueError as e:
+    print(f"Ошибка: {e}")
+    print(f"Количество листовок: {flyers.quantity}")  # осталось 150
