@@ -1,0 +1,79 @@
+from abc import ABC, abstractmethod
+
+
+class DesignService(ABC):
+    """Абстрактная услуга дизайн-студии."""
+
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def calculate_price(self):
+        pass
+
+    @staticmethod
+    def is_positive_integer(value):
+        # True только для положительного целого; True и False — недопустимы
+        if isinstance(value, bool):
+            return False
+        return isinstance(value, int) and value > 0
+
+
+class LogoService(DesignService):
+    """Разработка логотипа: 1500 рублей за вариант."""
+
+    def __init__(self, variants):
+        if not DesignService.is_positive_integer(variants):
+            raise ValueError("Количество вариантов должно быть целым положительным числом")
+        super().__init__("Разработка логотипа")
+        self.variants = variants
+
+    def calculate_price(self):
+        return self.variants * 1500
+
+
+class LayoutService(DesignService):
+    """Вёрстка макета: 500 рублей за страницу."""
+
+    def __init__(self, pages):
+        if not DesignService.is_positive_integer(pages):
+            raise ValueError("Количество страниц должно быть целым положительным числом")
+        super().__init__("Вёрстка макета")
+        self.pages = pages
+
+    def calculate_price(self):
+        return self.pages * 500
+
+
+# 6. Список услуг и расчёт общей стоимости отдельной функцией
+services = [LogoService(2), LayoutService(6)]
+
+print("Стоимость услуг:")
+for service in services:
+    print(f"{service.name}: {service.calculate_price()} руб.")
+
+
+def total_cost(items):
+    return sum(service.calculate_price() for service in items)
+
+
+print(f"Общая стоимость: {total_cost(services)} руб.")
+
+# 7. Проверка статического метода для 3, 0 и 2.5
+print("\nПроверка статического метода is_positive_integer():")
+for value in (3, 0, 2.5):
+    print(f"is_positive_integer({value}) = {DesignService.is_positive_integer(value)}")
+
+# Попытка создать услугу с количеством -1
+print("\nПопытка создать LogoService(-1):")
+try:
+    LogoService(-1)
+except ValueError as e:
+    print(f"Ошибка: {e}")
+
+# Попытка создать абстрактный класс
+print("Попытка создать DesignService напрямую:")
+try:
+    DesignService("Что-то")
+except TypeError as e:
+    print(f"Ошибка: {e}")
