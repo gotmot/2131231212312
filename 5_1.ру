@@ -1,0 +1,86 @@
+def read_positive_int(prompt):
+    """Запрашивает положительное целое число, повторяет при ошибке."""
+    while True:
+        text = input(prompt).strip()
+        try:
+            value = int(text)
+        except ValueError:
+            print("Ошибка: нужно целое число.")
+            continue
+        if value <= 0:
+            print("Ошибка: число должно быть положительным.")
+            continue
+        return value
+
+
+def read_score(prompt):
+    """Запрашивает целое число от 0 до 100, повторяет при ошибке."""
+    while True:
+        text = input(prompt).strip()
+        try:
+            value = int(text)
+        except ValueError:
+            print("Ошибка: результат должен быть целым числом.")
+            continue
+        if value < 0 or value > 100:
+            print("Ошибка: результат должен быть от 0 до 100.")
+            continue
+        return value
+
+
+def read_name(prompt, used_names):
+    """Запрашивает непустое имя, которое ещё не встречалось (без учёта регистра)."""
+    while True:
+        name = input(prompt).strip()
+        if not name:
+            print("Ошибка: имя не может быть пустым.")
+            continue
+        if name.lower() in used_names:
+            print("Ошибка: такое имя уже есть. Введите другое.")
+            continue
+        return name
+
+
+def calculate_total(scores):
+    """Возвращает сумму результатов (кортежа)."""
+    return sum(scores)
+
+
+player_count = read_positive_int("Введите количество игроков: ")
+
+players = []
+used_names = set()
+
+# 2. Заполнение списка словарей: имя + кортеж из трёх результатов
+for i in range(player_count):
+    print(f"\nИгрок {i + 1}:")
+    name = read_name("  Имя игрока: ", used_names)
+    used_names.add(name.lower())
+    scores = tuple(
+        read_score(f"  Результат {j + 1} (0–100): ") for j in range(3)
+    )
+    players.append({"name": name, "scores": scores})
+
+# 3. Итоговые баллы через calculate_total()
+for player in players:
+    player["total"] = calculate_total(player["scores"])
+
+# 4. Сортировка по убыванию суммы; при равных — порядок ввода сохраняется
+sorted_players = sorted(players, key=lambda p: p["total"], reverse=True)
+
+print("\nИгроки по убыванию суммы баллов:")
+for player in sorted_players:
+    print(f"{player['name']}: {player['total']} баллов")
+
+# 5. Средний балл, максимальная сумма и победители
+average = sum(p["total"] for p in players) / len(players)
+max_total = max(p["total"] for p in players)
+winners = [p["name"] for p in players if p["total"] == max_total]
+
+print(f"\nСредний итоговый балл: {average:.2f}")
+print(f"Максимальная сумма: {max_total}")
+print("Победители: " + ", ".join(winners))
+
+# 6. Имена игроков с суммой не менее 200 (генератор списка)
+strong_players = [p["name"] for p in players if p["total"] >= 200]
+print("Игроки с суммой не менее 200 баллов: " + ", ".join(strong_players))
