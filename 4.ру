@@ -1,0 +1,52 @@
+from abc import ABC, abstractmethod
+
+
+class Delivery(ABC):
+
+    @abstractmethod
+    def calculate_cost(self, distance):
+        pass
+
+    @staticmethod
+    def is_valid_distance(distance):
+        if isinstance(distance, bool):
+            return False
+        return isinstance(distance, (int, float)) and distance > 0
+
+
+class CourierDelivery(Delivery):
+
+    def calculate_cost(self, distance):
+        if not Delivery.is_valid_distance(distance):
+            raise ValueError("Расстояние должно быть положительным числом")
+        return 100 + 30 * distance
+
+
+class PickupPointDelivery(Delivery):
+
+    def calculate_cost(self, distance):
+        if not Delivery.is_valid_distance(distance):
+            raise ValueError("Расстояние должно быть положительным числом")
+        return 50 + 10 * distance
+
+
+courier = CourierDelivery()
+pickup = PickupPointDelivery()
+
+print(f"Курьерская доставка на 5 км: {courier.calculate_cost(5)} руб.")
+print(f"Доставка в пункт выдачи на 5 км: {pickup.calculate_cost(5)} руб.")
+
+print(f"is_valid_distance(5) = {Delivery.is_valid_distance(5)}")
+print(f"is_valid_distance(0) = {Delivery.is_valid_distance(0)}")
+
+print("Попытка рассчитать доставку на -3 км:")
+try:
+    courier.calculate_cost(-3)
+except ValueError as e:
+    print(f"Ошибка: {e}")
+
+print("Попытка создать Delivery напрямую:")
+try:
+    Delivery()
+except TypeError as e:
+    print(f"Ошибка: {e}")
