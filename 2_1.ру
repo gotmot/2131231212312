@@ -1,0 +1,51 @@
+class Employee:
+
+    def __init__(self, name, rate):
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Имя должно быть непустой строкой")
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or rate < 0:
+            raise ValueError("Ставка должна быть неотрицательным числом")
+        self.name = name
+        self.rate = rate
+
+    def calculate_payment(self, hours):
+        if isinstance(hours, bool) or not isinstance(hours, (int, float)) or hours < 0:
+            raise ValueError("Число часов должно быть неотрицательным")
+        return self.rate * hours
+
+
+class Designer(Employee):
+
+    def __init__(self, name, rate, bonus):
+        if isinstance(bonus, bool) or not isinstance(bonus, (int, float)) or bonus < 0:
+            raise ValueError("Премия должна быть неотрицательным числом")
+        super().__init__(name, rate)
+        self.bonus = bonus
+
+    def calculate_payment(self, hours):
+        return super().calculate_payment(hours) + self.bonus
+
+
+class Trainee(Employee):
+
+    def calculate_payment(self, hours):
+        return super().calculate_payment(hours) * 0.8
+
+
+staff = [Employee("Пётр", 500), Designer("Анна", 500, 1000), Trainee("Иван", 500)]
+
+print("Оплата за 10 часов:")
+for employee in staff:
+    print(f"{employee.name}: {employee.calculate_payment(10)} руб.")
+
+print("\nПопытка рассчитать оплату за -2 часа:")
+try:
+    staff[0].calculate_payment(-2)
+except ValueError as e:
+    print(f"Ошибка: {e}")
+
+print("\nПопытка создать сотрудника с отрицательной ставкой:")
+try:
+    Employee("Фёдор", -100)
+except ValueError as e:
+    print(f"Ошибка: {e}")
