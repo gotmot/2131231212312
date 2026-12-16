@@ -1,0 +1,94 @@
+import string
+
+
+def prepare_words(text):
+    """Нижний регистр, знаки препинания → пробелы, разделение по пробелам."""
+    for ch in ".,!?:;":
+        text = text.replace(ch, " ")
+    return text.lower().split()
+
+
+def build_stats(words):
+    """Возвращает список слов, множество уникальных и словарь частот."""
+    unique = set(words)
+    freq = {}
+    for word in words:
+        freq[word] = freq.get(word, 0) + 1
+    return words, unique, freq
+
+
+def show_statistics(words, unique, freq):
+    """Пункт меню: статистика по тексту."""
+    if not words:
+        print("Слова не найдены")
+        return
+    print(f"Всего слов: {len(words)}")
+    print(f"Различных слов: {len(unique)}")
+    print("Частота слов (по алфавиту):")
+    for word in sorted(freq):
+        print(f"  {word} — {freq[word]}")
+
+
+def search_word(freq):
+    """Пункт меню: поиск одного слова."""
+    target = input("Введите слово для поиска: ").strip().lower()
+    count = freq.get(target, 0)
+    print(f"Слово «{target}» встречается {count} раз")
+
+
+def show_long_words(unique):
+    """Пункт меню: длинные слова через генератор списка."""
+    text = input("Введите минимальную длину: ").strip()
+    try:
+        min_len = int(text)
+    except ValueError:
+        print("Ошибка: длина должна быть целым числом.")
+        return
+    if min_len <= 0:
+        print("Ошибка: длина должна быть положительной.")
+        return
+    long_words = [w for w in unique if len(w) >= min_len]
+    long_words.sort(key=lambda w: (-len(w), w))
+    if not long_words:
+        print("Слова не найдены")
+        return
+    print("Найденные слова: " + ", ".join(f"«{w}»" for w in long_words))
+
+
+words, unique, freq = [], set(), {}
+
+text = input("Введите текст: ")
+words_list = prepare_words(text)
+words, unique, freq = build_stats(words_list)
+
+while True:
+    print("\nМеню:")
+    print("1 — статистика")
+    print("2 — поиск слова")
+    print("3 — длинные слова")
+    print("4 — новый текст")
+    print("5 — выход")
+
+    command = input("Выберите команду: ").strip()
+
+    if command == "1":
+        show_statistics(words, unique, freq)
+    elif command == "2":
+        if not words:
+            print("Слова не найдены")
+        else:
+            search_word(freq)
+    elif command == "3":
+        if not words:
+            print("Слова не найдены")
+        else:
+            show_long_words(unique)
+    elif command == "4":
+        text = input("Введите новый текст: ")
+        words, unique, freq = build_stats(prepare_words(text))
+        print("Текст обновлён.")
+    elif command == "5":
+        print("Выход из программы.")
+        break
+    else:
+        print("Ошибка: неизвестная команда. Попробуйте ещё раз.")
